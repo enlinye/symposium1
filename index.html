@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>PDTI 哲学家喝酒人格测试</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+            background: linear-gradient(180deg, #ffffff 0%, #f5f2eb 100%);
+            color: #2b2b2b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .app {
+            width: 360px;
+            max-width: 100%;
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(20, 20, 20, 0.12);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 18px 16px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
+        }
+
+        .title {
+            font-family: "Times New Roman", "Georgia", serif;
+            font-size: 18px;
+            color: #2b2b2b;
+            letter-spacing: 0.6px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #6b5237;
+            margin-top: 6px;
+        }
+
+        .content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #ffffff;
+            min-height: 420px;
+        }
+
+        .qnum {
+            font-size: 12px;
+            color: #8a6a44;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-family: "Times New Roman", "Georgia", serif;
+            font-size: 18px;
+            color: #2b2b2b;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .btn {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #fff;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3d3126;
+            font-size: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            border-color: #b3862b;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .progressWrap {
+            margin-top: 18px;
+        }
+
+        .progress {
+            height: 8px;
+            background: rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progressInner {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #b3862b, #6b4a2a);
+            border-radius: 8px;
+            transition: width 0.3s ease;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            gap: 12px;
+        }
+
+        .loading .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #6b4a2a;
+            animation: beat 1s infinite;
+        }
+
+        @keyframes beat {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.4);
+            }
+        }
+
+        .result {
+            width: 100%;
+        }
+
+        .resultHeader {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e6d5b8, #c4a47a);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Times New Roman", serif;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .resultName {
+            font-family: "Times New Roman", "Georgia", serif;
+            font-size: 20px;
+            color: #2b2b2b;
+            font-weight: 600;
+        }
+
+        .resultDesc {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #3b2b1f;
+            line-height: 1.6;
+        }
+
+        .resultQuote {
+            margin-top: 10px;
+            font-size: 15px;
+            color: #6b5237;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .dimBox {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .dimItem {
+            background: #f7f3eb;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            color: #4b3a2d;
+        }
+
+        .shareWrap {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .shareBtn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: #b8862b;
+            color: #fff;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 15px;
+            transition: background 0.2s;
+        }
+
+        .shareBtn:hover {
+            background: #a37525;
+        }
+
+        .brandIntro {
+            margin-top: 8px;
+            padding: 16px;
+            background: #f9f7f2;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #5a4a3a;
+            line-height: 1.8;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .brandIntro .brandTitle {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: #3d3126;
+        }
+
+        /* 优化Logo样式，确保显示效果更好 */
+        .brandLogo {
+            width: 200px;  /* 调整宽度适配Logo比例 */
+            height: auto;  /* 自动高度保持比例 */
+            margin: 12px auto 0;
+            display: block;
+            object-fit: contain; /* 确保图片完整显示 */
+        }
+
+        .footerNote {
+            font-size: 11px;
+            color: #8a6a44;
+            text-align: center;
+            padding: 10px 12px;
+            border-top: 1px solid rgba(0, 0, 0, 0.03);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <div class="header">
+            <div class="title">PDTI 哲学家喝酒人格测试</div>
+            <div class="subtitle">会饮酿造</div>
+        </div>
+        <div class="content" id="mainContent"></div>
+        <div class="footerNote">人间一会，饮正当时</div>
+    </div>
+
+    <script>
+        // 等待DOM完全加载后再执行
+        document.addEventListener('DOMContentLoaded', function() {
+            const questions = [
+                { q: "你一个人坐在吧台，旁边来了个陌生人，主动跟你聊他刚喝的那杯酒。你会？", opts: ["A. 礼貌回应几句，但心里想的是“我想安静地喝我的酒”。", "B. 接过话头，再问他喝的是什么，和他碰杯。"] },
+                { q: "一场酒局结束，大家散场后，你通常会做什么？", opts: ["A. 一个人回家，回味今晚聊过的天，心里有点空落落。", "B. 和朋友约好下次酒局。"] },
+                { q: "你怎么看待精酿啤酒的酒精度？", opts: ["A. 度数只是数字，风味才是关键，低度也能很丰富。", "B. “不高喝什么精酿？我就是来微醺的。”"] },
+                { q: "你走进酒吧，面对酒单上的十六款生啤，你会怎么选？", opts: ["A. 按风格从淡到浓，IPA从低IBU到高IBU，有一个系统顺序。", "B. 看谁名字顺眼先喝谁，喝到哪算哪。"] },
+                { q: "你会为喝过的精酿做记录吗？", opts: ["A. 有的——手机上有个专门的备忘录，或者用Untappd打卡。", "B. 没有——喝完了就是喝完了，好喝会记住，不好喝也会记住。"] },
+                { q: "你点了一杯9.5%的“回溯之境”，这是个香槟IPA，喝起来很清爽完全不觉得度数高。你会？", opts: ["A. “这隐藏得太好了，不知不觉就喝快了。”——然后真的喝快了。", "B. 心里记住“这是9.5%”，放慢速度，喝完一杯就换低的。"] },
+                { q: "旁边有人在吧台认真闻了一杯酒三次才喝第一口。你觉得他？", opts: ["A. 很装。", "B. 很专业。", "C. 装得很专业。"] },
+                { q: "每次喝精酿，你的打卡习惯是？", opts: ["A. 拍照、记笔记、发小红书/UT一条龙。", "B. 拍了照但从来没发过。"] },
+                { q: "当你听说“会饮酿造”的两位老板都是哲学博士。你的反应是？", opts: ["A. “所以你俩是酿酒的间隙写论文，还是写论文的间隙酿酒？”", "B. “那他们毕业了吗？”"] },
+                { q: "你看到酒单上有一款叫“不和的金苹果”的酒，你的第一反应是？", opts: ["A. “这名字有来头——希腊神话里那个引发众神争吵的金苹果？酿酒师想表达什么？”", "B. “名字挺特别的。所以它是什么风格？酸的还是甜的？看下风味描述。”"] },
+                { q: "当你宿醉醒来，头疼虚脱无力，边吐边说“再喝是狗”。但到了晚上朋友叫你出去喝酒，你会？", opts: ["A. 汪汪。", "B. 狗狗也是要喝酒的呀。"] },
+                { q: "周五晚上你一个人来喝酒，朋友发微信问“一个人喝不无聊吗”。你回？", opts: ["A. 不无聊呀，我喜欢一个人喝。", "B. 拍张吧台照片发过去：“你过来就不无聊了。”"] },
+                { q: "你点了杯9.5%的“回溯之境”，喝着完全不像高度酒。你？", opts: ["A. 心里标记“这是猛货”，喝半杯换成低的。", "B. “它骗我，那我就被骗吧。”再来一杯。"] },
+                { q: "精酿啤酒节，一张票可以试饮30款。你的策略是？", opts: ["A. 先看酒单挑好路线，从淡到浓严格排序。", "B. 哪个人少先去哪个，喝到哪算哪。"] },
+                { q: "几杯下肚，你开始跟同桌说“其实我……”。第二天朋友复述你昨晚的坦白，你？", opts: ["A. “求你了别帮我回忆。”", "B. 不记得自己说过任何话。"] }
+            ];
+
+            const scoringMap = {
+                1: { A: 'I', B: 'E' },
+                2: { A: 'I', B: 'E' },
+                3: { A: 'D', B: 'H' },
+                4: { A: 'J', B: 'P' },
+                5: { A: 'J', B: 'P' },
+                6: { A: 'H', B: 'D' },
+                7: { A: 'S', B: 'N', C: null },
+                8: { A: 'J', B: 'P' },
+                9: { A: 'N', B: 'S' },
+                10: { A: 'N', B: 'S' },
+                11: { A: null, B: null },
+                12: { A: 'I', B: 'E' },
+                13: { A: 'D', B: 'H' },
+                14: { A: 'J', B: 'P' },
+                15: { A: 'D', B: 'H' }
+            };
+
+            const results = {
+                "INHP": { name: "微醺酒神型 — 狄奥尼索斯", abbr: "狄奥", quote: "你喝吧，人生像葡萄藤一样反复缠绕。", dims: ["I: 内倾", "N: 直觉", "H: 放纵", "P: 随性"], desc: "你喝酒不按规矩来。直觉带你选酒，放纵带你喝多，随性让你从不安检。你是酒桌上的自由意志，清醒的人觉得你疯了，但喝醉的人才懂你。" },
+                "INHJ": { name: "孤独哲学王 — 尼采", abbr: "尼采", quote: "那杀不死你的酒，会让你更醉。", dims: ["I: 内倾", "N: 直觉", "H: 放纵", "J: 严谨"], desc: "一个人喝到天亮，脑子里写的不是品鉴笔记是哲学宣言。你喝酒是为了超越自己，每次微醺都是一次自我革命。" },
+                "INDP": { name: "内敛诗人型 — 庄子", abbr: "庄子", quote: "酒中梦，梦中酒。", dims: ["I: 内倾", "N: 直觉", "D: 克制", "P: 随性"], desc: "你分不清是酒梦见了你还是你梦见了酒。克制是因为你知道真正的自由不在量多，在状态。" },
+                "INDJ": { name: "严谨玄学家 — 赫拉克利特", abbr: "赫拉", quote: "人不能两次喝到同一杯精酿。", dims: ["I: 内倾", "N: 直觉", "D: 克制", "J: 严谨"], desc: "你相信人不能两次喝到同一杯精酿。每次来都按自己的系统选酒，克制但深究，安静但敏锐。" },
+                "ISHP": { name: "表面冷静型 — 叔本华", abbr: "叔本", quote: "苦尽甘来，回甘就是意义。", dims: ["I: 内倾", "S: 思辨", "H: 放纵", "P: 随性"], desc: "你看似一个人安静地喝，其实内心在波涛汹涌。放纵时喝的是痛苦，克制时喝的是孤独。" },
+                "ISHJ": { name: "独酌品鉴师 — 康德", abbr: "康德", quote: "我的时间，我的杯，我的规则。", dims: ["I: 内倾", "S: 思辨", "H: 放纵", "J: 严谨"], desc: "你每天固定时间来，固定位置坐，固定杯数喝。看起来克制，其实杯子一满你就进入了只属于你的自由。" },
+                "ISDP": { name: "冷静观察者 — 维特根斯坦", abbr: "维特", quote: "不可说的，就喝掉。", dims: ["I: 内倾", "S: 思辨", "D: 克制", "P: 随性"], desc: "对于不可说的东西，你选择喝掉。你不爱聊酒，不爱打卡，但你喝完每一口心里都清楚。" },
+                "ISDJ": { name: "系统品鉴家 — 亚里士多德", abbr: "亚理", quote: "分类，是理解的开始。", dims: ["I: 内倾", "S: 思辨", "D: 克制", "J: 严谨"], desc: "你把精酿按风格、产区、IBU做了分类。每一种下面还有亚类。你追求的不是喝醉，是理解。" },
+                "ENHP": { name: "聚会失踪型 — 萨特", abbr: "萨特", quote: "存在先于酒量。", dims: ["E: 外倾", "N: 直觉", "H: 放纵", "P: 随性"], desc: "你和一群人喝酒，但别人永远不知道你中途哪去了。他人即地狱，但碰杯是必须的。" },
+                "ENHJ": { name: "狂热传教士 — 尼采（社交版）", abbr: "尼采", quote: "这杯酒，不只是酒，是宣言。", dims: ["E: 外倾", "N: 直觉", "H: 放纵", "J: 严谨"], desc: "你喝到好酒必须让全桌人都喝一遍。你激情、外放、感染力强，能把一杯浑浊IPA讲成一场精神革命。" },
+                "ENDP": { name: "社交诗人体 — 李白", abbr: "李白", quote: "举杯邀明月，对影成三人。", dims: ["E: 外倾", "N: 直觉", "D: 克制", "P: 随性"], desc: "你能跟任何人喝到一块，但最后总能清醒地回家。你外倾但不放纵，直觉好但不固执。" },
+                "ENDJ": { name: "酒桌哲学家 — 苏格拉底", abbr: "苏格", quote: "你可否说明这杯为何好？", dims: ["E: 外倾", "N: 直觉", "D: 克制", "J: 严谨"], desc: "你边喝边问。你问同桌人这杯酒好在哪，问老板这配方，问自己为什么喝。" },
+                "ESHP": { name: "全场焦点型 — 福柯（派对版）", abbr: "福柯", quote: "解构规则，从我开始。", dims: ["E: 外倾", "S: 思辨", "H: 放纵", "P: 随性"], desc: "你一来全场都知道。你点酒不看酒单，喝酒不设上限，随性是你的招牌。" },
+                "ESHJ": { name: "组织品鉴型 — 亚里士多德（社交版）", abbr: "亚理", quote: "放纵也要有方法。", dims: ["E: 外倾", "S: 思辨", "H: 放纵", "J: 严谨"], desc: "你把喝酒当项目做。提前订位、排酒单、安排品鉴顺序。" },
+                "ESDP": { name: "随和碰杯型 — 伊壁鸠鲁", abbr: "伊壁", quote: "快乐即是至善，敬一杯。", dims: ["E: 外倾", "S: 思辨", "D: 克制", "P: 随性"], desc: "你喜欢和朋友一起安静喝酒，不求醉，只求快乐。你是最受欢迎的酒友。" },
+                "ESDJ": { name: "首席组织官 — 马克斯·韦伯", abbr: "韦伯", quote: "计划周详，明早依然理性。", dims: ["E: 外倾", "S: 思辨", "D: 克制", "J: 严谨"], desc: "你组织酒局像安排工作。时间、地点、人数、预算、选酒策略都有计划。" }
+            };
+
+            let answers = Array(questions.length).fill(null);
+            let cur = 0;
+            const main = document.getElementById('mainContent');
+
+            function renderQuestion(index) {
+                const item = questions[index];
+                main.innerHTML = '';
+                
+                const qnum = document.createElement('div');
+                qnum.className = 'qnum';
+                qnum.textContent = `第${index+1}/${questions.length}题`;
+                
+                const question = document.createElement('div');
+                question.className = 'question';
+                question.textContent = item.q;
+                
+                const opts = document.createElement('div');
+                opts.className = 'options';
+                
+                item.opts.forEach((opt, i) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => {
+                        const letter = opt.trim().charAt(0);
+                        answers[index] = letter;
+                        
+                        if (index < questions.length - 1) {
+                            cur++;
+                            renderQuestion(cur);
+                        } else {
+                            showLoadingAndResult();
+                        }
+                    };
+                    opts.appendChild(btn);
+                });
+                
+                const progressWrap = document.createElement('div');
+                progressWrap.className = 'progressWrap';
+                const progress = document.createElement('div');
+                progress.className = 'progress';
+                const pInner = document.createElement('div');
+                pInner.className = 'progressInner';
+                pInner.style.width = `${Math.round(((index+1) / questions.length) * 100)}%`;
+                
+                progress.appendChild(pInner);
+                progressWrap.appendChild(progress);
+                
+                main.appendChild(qnum);
+                main.appendChild(question);
+                main.appendChild(opts);
+                main.appendChild(progressWrap);
+            }
+
+            function showLoadingAndResult() {
+                main.innerHTML = `
+                    <div class="loading">
+                        <div class="dot"></div>
+                        <div style="color:#6b5237;">正在分析你的饮酒灵魂...</div>
+                    </div>
+                `;
+                setTimeout(() => {
+                    const personality = calculatePersonality();
+                    renderResult(personality);
+                }, 2500);
+            }
+
+            function calculatePersonality() {
+                const scores = { I: 0, E: 0, N: 0, S: 0, H: 0, D: 0, J: 0, P: 0 };
+                
+                for (let i = 0; i < questions.length; i++) {
+                    const qNum = i + 1;
+                    const chosen = answers[i];
+                    if (!chosen) continue;
+                    
+                    const map = scoringMap[qNum];
+                    if (!map) continue;
+                    
+                    const dim = map[chosen];
+                    if (dim) scores[dim]++;
+                }
+                
+                const IE = scores.I >= scores.E ? 'I' : 'E';
+                const NS = scores.N >= scores.S ? 'N' : 'S';
+                const HD = scores.H >= scores.D ? 'H' : 'D';
+                const JP = scores.J >= scores.P ? 'J' : 'P';
+                
+                const code = IE + NS + HD + JP;
+                return results[code] || { 
+                    name: "未知酒神", 
+                    abbr: "酒", 
+                    quote: "再来一杯，定义自己。", 
+                    dims: [IE, NS, HD, JP], 
+                    desc: "你是一种尚未被命名的喝酒人格，也许下一次会饮就能找到答案。" 
+                };
+            }
+
+            function renderResult(personality) {
+                main.innerHTML = '';
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'result';
+                // 替换为你提供的会饮酿造Logo
+                resultDiv.innerHTML = `
+                <div class="resultHeader">
+                  <div class="avatar">${personality.abbr || '酒'}</div>
+                  <div class="resultName">${personality.name}</div>
+                </div>
+                <div class="resultQuote">“${personality.quote}”</div>
+                <div class="dimBox">${personality.dims.map(d => `<div class="dimItem">${d}</div>`).join('')}</div>
+                <div class="resultDesc">${personality.desc}</div>
+                <div class="shareWrap">
+                  <button class="shareBtn" onclick="shareResult()">📤 分享我的哲学家人格</button>
+                  <div class="brandIntro">
+                    <div class="brandTitle">关于「会饮酿造」</div>
+                    我们是一家缘起于上海，成立于北京的精酿厂牌。我们希望可以在享受酿造过程的同时，探索一种“新古典主义”的酿酒风格，在创造优雅平衡的饮酒体验的同时，也追求在工艺和材料上的创新。我们专注于不断精进经典的发酵工艺，又热衷于探索精酿技术的边界。我们通过引入不同水果，特别是葡萄，参与发酵来创造出更优雅也更有趣的酒体和口感。<br><br>
+                    会饮两个字本身取自柏拉图的《会饮篇》，“会饮”是古希腊一种人们聚在一起，欢谈畅饮的习俗。这个翻译本身也足够好，每一个人看到这两个字都可以直观地联想起大家聚在一起开怀畅饮的画面。
+                    <!-- 使用你提供的会饮酿造Logo -->
+                    <img src="https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/b75638a89cad45c599592ee75b302da2.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&rcl=2026042705501835CDA2A687B17BCFC9A9&rrcfp=8a172a1a&x-expires=1777845019&x-signature=eyE51cOgYtV%2FbvQLZkEjEwWr1pw%3D" class="brandLogo" alt="会饮酿造Logo">
+                  </div>
+                </div>
+                <div style="font-size:11px;color:#8a6a44;text-align:center;margin-top:12px;">长按截图保存结果，晒到小红书🍻</div>
+              `;
+                main.appendChild(resultDiv);
+            }
+
+            // 修复分享函数，增加错误处理
+            window.shareResult = function() {
+                try {
+                    const name = document.querySelector('.resultName')?.innerText || '';
+                    const quote = document.querySelector('.resultQuote')?.innerText || '';
+                    const dims = Array.from(document.querySelectorAll('.dimItem')).map(el => el.innerText).join(' · ');
+                    const text = `🍺 我的喝酒哲学人格：${name}\n${quote}\n${dims}\n来测测你的→ PDTI哲学家喝酒人格测试`;
+                    
+                    if (navigator.share) {
+                        navigator.share({ 
+                            title: 'PDTI 哲学家喝酒人格测试', 
+                            text: text 
+                        }).catch((err) => {
+                            // 分享失败时降级为复制
+                            navigator.clipboard.writeText(text).then(() => {
+                                alert('分享功能暂不可用，结果已复制到剪贴板！');
+                            }).catch(() => {
+                                alert('复制失败，请手动复制结果：\n' + text);
+                            });
+                        });
+                    } else {
+                        navigator.clipboard.writeText(text).then(() => {
+                            alert('结果已复制！去小红书分享吧～');
+                        }).catch(() => {
+                            alert('复制失败，请手动复制结果：\n' + text);
+                        });
+                    }
+                } catch (e) {
+                    alert('分享功能出错：' + e.message);
+                }
+            }
+
+            // 初始化
+            renderQuestion(0);
+        });
+    </script>
+</body>
+</html>
